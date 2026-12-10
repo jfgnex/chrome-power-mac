@@ -1,0 +1,85 @@
+name: Release macOS Apple Silicon
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release-mac-arm64:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Install dependencies
+        env:
+          PUPPETEER_SKIP_CHROMIUM_DOWNLOAD: '1'
+        run: npm ci
+
+      - name: Build native addon & bundles
+        run: |
+          npm run build:native-addon
+          npm run typecheck
+          npm run build
+
+      - name: Package arm64 DMG & ZIP
+        run: npm run package
+
+      - name: Publish Release Assets
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/*.dmg
+            dist/*.zip
+          generate_release_notes: true
+      
+      # # macOS特定：签名原生模块（如果需要）
+      # - name: Sign native modules (macOS)
+      #   if: startsWith(matrix.platform, 'mac') && !inputs.dry-run
+      #   env:
+      #     APPLE_IDENTITY: ${{ secrets.APPLE_IDENTITY }}
+      #   run: |
+      #     node scripts/sign-native-modules.js
+
+      # # 验证发布
+      # - name: Verify Release Assets
+      #   if: success() || failure()  # 即使前一步失败也运行
+      #   shell: bash
+      #   run: |
+      #     # 获取BUILD_TIME
+      #     BUILD_TIME="${{ github.run_number }}"
+          
+      #     # 使用最新release而不是特定tag
+      #     RELEASE_URL="https://api.github.com/repos/${{ github.repository }}/releases/latest"
+      #     echo "检查最新Release: $RELEASE_URL"
+          
+      #     # 尝试最多5次，每次间隔15秒
+      #     MAX_ATTEMPTS=5
+      #     for ((i=1; i<=MAX_ATTEMPTS; i++)); do
+      #       echo "检查资产 (尝试 $i / $MAX_ATTEMPTS)..."
+      #       ASSETS=$(curl -s -H "Authorization: token ${{ secrets.GH_TOKEN }}" $RELEASE_URL)
+            
+      #       # 检查是否包含BUILD_TIME以及平台标识
+      #       if echo "$ASSETS" | grep -q "${BUILD_TIME}" && echo "$ASSETS" | grep -q "${{ matrix.platform }}"; then
+      #         echo "✅ 成功验证平台 ${{ matrix.platform }} 的资产! (包含构建编号: ${BUILD_TIME})"
+      #         exit 0
+      #       else
+      #         echo "资产未找到，等待中..."
+      #         if [ $i -lt $MAX_ATTEMPTS ]; then
+      #           sleep 15
+      #         fi
+      #       fi
+      #     done
+          
+      #     echo "❌ $MAX_ATTEMPTS 次尝试后验证失败"
+      #     echo "API响应摘要:"
+      #     echo "$ASSETS" | grep -oE '"name":"[^"]+"' || echo "无法解析资产名称"
+      #     exit 1

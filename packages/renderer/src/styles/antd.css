@@ -1,0 +1,74 @@
+.ant-card {
+  background: var(--mac-card-bg);
+  border: 1px solid var(--mac-border) !important;
+  border-radius: 12px !important;
+  box-shadow: var(--mac-shadow);
+}
+
+.ant-table-wrapper .ant-table {
+  background: transparent;
+  font-size: 13px;
+}
+
+.ant-table-wrapper .ant-table-thead > tr > th {
+  background: var(--mac-card-muted) !important;
+  color: var(--mac-text-secondary) !important;
+  font-size: 12px;
+  font-weight: 600;
+  border-bottom: 1px solid var(--mac-border) !important;
+  padding: 10px 12px !important;
+}
+
+.ant-table-wrapper .ant-table-tbody > tr > td {
+  border-bottom: 1px solid var(--mac-border) !important;
+  padding: 10px 12px !important;
+}
+
+.ant-table-wrapper .ant-table-tbody > tr:hover > td {
+  background: var(--mac-hover) !important;
+}
+
+.ant-table-wrapper .ant-table-cell-fix-left,
+.ant-table-wrapper .ant-table-cell-fix-right {
+  background: var(--mac-card-bg) !important;
+}
+
+.ant-btn {
+  border-radius: 8px !important;
+  font-weight: 500;
+}
+
+.ant-input,
+.ant-input-affix-wrapper,
+.ant-select-selector,
+.ant-input-number {
+  border-radius: 8px !important;
+}
+
+.ant-modal .ant-modal-content {
+  border-radius: 14px !important;
+  border: 1px solid var(--mac-border);
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.22);
+}
+
+.ant-segmented {
+  background: rgba(118, 118, 128, 0.14) !important;
+  border-radius: 9px !important;
+  padding: 2px !important;
+}
+
+html.dark .ant-segmented {
+  background: rgba(118, 118, 128, 0.28) !important;
+}
+
+.ant-segmented-item {
+  border-radius: 7px !important;
+}
+
+.ant-tabs-tab {
+  font-weight: 500;
+}
+
+.ant-tag {
+  border-radius: 6px;
+}

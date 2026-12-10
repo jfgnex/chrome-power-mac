@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ChromePower Helper</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+      }
+      body {
+        width: 300px;
+        margin: 0;
+        padding: 14px;
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+        background: #f5f5f7;
+        color: #1d1d1f;
+      }
+      @media (prefers-color-scheme: dark) {
+        body {
+          background: #1c1c1e;
+          color: #f5f5f7;
+        }
+        .card {
+          background: #2c2c2e !important;
+          border-color: rgba(255, 255, 255, 0.1) !important;
+        }
+      }
+      .title {
+        font-size: 14px;
+        font-weight: 600;
+        margin: 0 0 10px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .badge {
+        font-size: 11px;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: rgba(0, 122, 255, 0.14);
+        color: #007aff;
+      }
+      .card {
+        background: #ffffff;
+        border: 1px solid rgba(0, 0, 0, 0.08);
+        border-radius: 10px;
+        padding: 10px 12px;
+        margin-bottom: 10px;
+      }
+      .row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 12px;
+        margin: 4px 0;
+      }
+      .otp {
+        font-family: "SF Mono", ui-monospace, monospace;
+        font-size: 20px;
+        font-weight: 700;
+        letter-spacing: 2px;
+        color: #007aff;
+      }
+      button {
+        width: 100%;
+        padding: 8px 10px;
+        margin-top: 6px;
+        border: none;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 500;
+        cursor: pointer;
+        background: #007aff;
+        color: #fff;
+      }
+      button.secondary {
+        background: rgba(120, 120, 128, 0.16);
+        color: inherit;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="title">
+      <span>ChromePower 伴侣</span>
+      <span class="badge" id="winBadge">未绑定</span>
+    </div>
+    <div class="card">
+      <div class="row"><span>账号</span><strong id="accUser">-</strong></div>
+      <div class="row"><span>2FA 动态码</span><span id="otpCountdown">-</span></div>
+      <div class="row"><span class="otp" id="otpCode">------</span></div>
+      <button id="fillBtn">自动填充当前网页账号密码</button>
+      <button id="fillOtpBtn" class="secondary">填充 2FA 动态码</button>
+    </div>
+    <div class="card">
+      <button id="syncBtn" class="secondary">立即同步书签与标签页</button>
+      <button id="refreshBtn" class="secondary">刷新省流与拦截策略</button>
+    </div>
+    <script src="popup.js"></script>
+  </body>
+</html>
