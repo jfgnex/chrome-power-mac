@@ -2,6 +2,17 @@
 
 基于开源项目 [`zmzimpl/chrome-power-app`](https://github.com/zmzimpl/chrome-power-app)（AGPL-3.0 协议）深度重构的 **macOS Apple Silicon (`darwin-arm64`) 原生态** 多开指纹浏览器桌面端工作站。
 
+## 直接下载安装包（macOS M1 / M2 / M3 / M4）
+
+- **最新正式版（`.dmg` / `.zip`）**：前往 [GitHub Releases 页面](https://github.com/jfgnex/chrome-power-mac/releases/latest) 直接下载 `ChromePower-2.0.0-arm64-mac-*.dmg`。
+- 双击 `.dmg` 将 `ChromePower.app` 拖入「应用程序（`/Applications`）」目录即可使用。
+- 若首次打开提示“无法验证开发者”或“文件已损坏”（因开源构建未做苹果公证），在终端运行一次以下命令即可：
+  ```bash
+  xattr -cr /Applications/ChromePower.app
+  ```
+
+---
+
 - 仅专注 macOS M 系列（Apple Silicon `arm64`）原生架构，全面剥离 Windows 遗留代码与原生 `sqlite3` C++ 编译依赖。
 - 采用 **Electron 45 (`arm64`) + Node 内置 `node:sqlite` + 重编译 `window-addon.node` (`arm64`)** 底座。
 - 集成 [`adryfish/fingerprint-chromium`](https://github.com/adryfish/fingerprint-chromium)（`arm64`）底层 C++ 指纹隔离内核与全套管理界面。
