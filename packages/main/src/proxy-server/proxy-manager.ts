@@ -191,7 +191,7 @@ export async function startWindowProxyBridge(
     // http / https via ProxyChain (cleanly handles auth & TLS upstream without leaks)
     const scheme = type === 'https' ? 'https' : 'http';
     const upstreamUrl = username
-      ? `${scheme}://${encodeURIComponent(username)}:${encodeURIComponent(password)}@${host}:${port}`
+      ? `${scheme}://${encodeURIComponent(username)}:${encodeURIComponent(password || '')}@${host}:${port}`
       : `${scheme}://${host}:${port}`;
 
     const listenPort = await portscanner.findAPortNotInUse(30000, 40000);

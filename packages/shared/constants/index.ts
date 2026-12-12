@@ -9,7 +9,7 @@ export const PIN_URL = [
   {
     name: 'Discord',
     n: 'DC',
-    url: 'https://www.discord.com/',
+    url: 'https://discord.com/',
   },
   {
     name: 'Twitter',

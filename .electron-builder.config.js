@@ -5,10 +5,16 @@ function getBuildTime() {
 }
 
 module.exports = async function () {
+  const fs = require('fs');
+  const path = require('path');
   const {getVersion} = await import('./version/getVersion.mjs');
+  const localElectronDist = path.join(__dirname, 'node_modules/electron/dist');
   const config = {
     productName: 'ChromePower',
     appId: 'com.chrome-power.mac',
+    ...(fs.existsSync(path.join(localElectronDist, 'Electron.app'))
+      ? {electronDist: localElectronDist}
+      : {}),
     directories: {
       output: 'dist',
       buildResources: 'buildResources',

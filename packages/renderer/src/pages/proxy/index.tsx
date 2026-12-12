@@ -123,15 +123,22 @@ const Proxy = () => {
     return list;
   }, [rawProxies, typeFilter, searchValue]);
 
-  function getStatus(checking: boolean, check_result: string | undefined, index: number) {
-    if (checking) return 'processing';
+  function getConnectivityItem(check_result: string | undefined, index: number) {
     try {
       const connectivity = (check_result && JSON.parse(check_result)?.connectivity) || [];
-      if (!connectivity[index]?.status) return 'default';
-      return connectivity[index]?.status === 'connected' ? 'success' : 'error';
+      return connectivity[index] as
+        | {name: string; status: string; elapsedTime?: number; reason?: string}
+        | undefined;
     } catch {
-      return 'default';
+      return undefined;
     }
+  }
+
+  function getStatus(checking: boolean, check_result: string | undefined, index: number) {
+    if (checking) return 'processing';
+    const item = getConnectivityItem(check_result, index);
+    if (!item?.status) return 'default';
+    return item.status === 'connected' ? 'success' : 'error';
   }
 
   const toggleCheckingStatus = (checking: boolean, id?: number, testResult?: SafeAny) => {
@@ -156,11 +163,23 @@ const Proxy = () => {
       messageApi.warning('请先选择代理节点');
       return;
     }
-    for (const key of targets) {
-      toggleCheckingStatus(true, key);
-      const testResult = await ProxyBridge.checkProxy(key);
-      toggleCheckingStatus(false, key, testResult);
-    }
+    const CONCURRENCY = 5;
+    let cursor = 0;
+    const worker = async () => {
+      while (cursor < targets.length) {
+        const key = targets[cursor++];
+        toggleCheckingStatus(true, key);
+        try {
+          const testResult = await ProxyBridge.checkProxy(key);
+          toggleCheckingStatus(false, key, testResult);
+        } catch {
+          toggleCheckingStatus(false, key);
+        }
+      }
+    };
+    await Promise.all(
+      Array.from({length: Math.min(CONCURRENCY, targets.length)}, () => worker()),
+    );
     fetchProxyData();
   };
 
@@ -361,13 +380,24 @@ const Proxy = () => {
       width: 185,
       render: (_, rec) => (
         <Space size={10}>
-          {PIN_URL.map((m, idx) => (
-            <Badge
-              key={m.n}
-              status={getStatus(!!rec.checking, rec.check_result, idx)}
-              text={m.n}
-            />
-          ))}
+          {PIN_URL.map((m, idx) => {
+            const item = getConnectivityItem(rec.check_result, idx);
+            const tip = rec.checking
+              ? `${m.name}: 检测中...`
+              : item?.status === 'connected'
+                ? `${m.name}: 连通 (${item.elapsedTime ?? '-'}ms)`
+                : item?.status === 'failed'
+                  ? `${m.name}: 失败 - ${item.reason || '连接异常'} (${item.elapsedTime ?? '-'}ms)`
+                  : `${m.name}: 未检测`;
+            return (
+              <Tooltip key={m.n} title={tip}>
+                <Badge
+                  status={getStatus(!!rec.checking, rec.check_result, idx)}
+                  text={m.n}
+                />
+              </Tooltip>
+            );
+          })}
         </Space>
       ),
     },

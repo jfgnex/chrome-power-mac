@@ -5,6 +5,7 @@ import {IP2Location} from 'ip2location-nodejs';
 import geoip from 'geoip-lite';
 import {find} from 'geo-tz';
 import path from 'path';
+import fs from 'fs';
 import type {DB} from '../../../../shared/types/db';
 import {WindowDB} from '/@/db/window';
 import {ProxyDB} from '/@/db/proxy';
@@ -14,6 +15,26 @@ import {PROXY_LOGGER_LABEL} from '/@/constants';
 
 const router = express.Router();
 const logger = createLogger(PROXY_LOGGER_LABEL);
+let cachedIp2Location: IP2Location | null | false = null;
+
+function getIp2LocationInstance(): IP2Location | null {
+  if (cachedIp2Location === false) return null;
+  if (!cachedIp2Location) {
+    const filePath = path.join(
+      app.isPackaged ? `${process.resourcesPath}/app/assets` : 'assets',
+      'IP2LOCATION-LITE-DB11.BIN',
+    );
+    if (!fs.existsSync(filePath)) {
+      logger.warn(`IP2Location DB not found at ${filePath}, falling back to geoip-lite`);
+      cachedIp2Location = false;
+      return null;
+    }
+    const ip2location = new IP2Location();
+    ip2location.open(filePath);
+    cachedIp2Location = ip2location;
+  }
+  return cachedIp2Location;
+}
 
 const getIPInfo = async (
   ip: string,
@@ -59,24 +80,36 @@ const getIPInfo = async (
     }
 
     if (gateway === 'ip2location') {
-      const ip2location = new IP2Location();
-      const filePath = path.join(
-        app.isPackaged ? `${process.resourcesPath}/app/assets` : 'assets',
-        'IP2LOCATION-LITE-DB11.BIN',
-      );
-      ip2location.open(filePath);
-      const ipInfo = ip2location.getAll(ip);
-      const {latitude, longitude, countryShort, region, city} = ipInfo;
-      const timeZone =
-        latitude && longitude ? find(Number(latitude), Number(longitude)) : [];
-      return {
-        country: countryShort,
-        state: region,
-        city,
-        ip,
-        ll: [Number(latitude), Number(longitude)],
-        timeZone: timeZone[0],
-      };
+      const ip2location = getIp2LocationInstance();
+      if (ip2location) {
+        const ipInfo = ip2location.getAll(ip);
+        const {latitude, longitude, countryShort, region, city} = ipInfo;
+        if (countryShort && countryShort !== '-') {
+          const timeZone =
+            latitude && longitude ? find(Number(latitude), Number(longitude)) : [];
+          return {
+            country: countryShort,
+            state: region,
+            city,
+            ip,
+            ll: [Number(latitude), Number(longitude)],
+            timeZone: timeZone[0],
+          };
+        }
+      }
+      // Fallback to geoip-lite when BIN file is absent or lookup yields no country
+      const fallback = geoip.lookup(ip);
+      if (fallback) {
+        return {
+          country: fallback.country,
+          state: fallback.region,
+          city: fallback.city,
+          ip,
+          ll: fallback.ll,
+          timeZone: fallback.timezone,
+        };
+      }
+      return {ip};
     }
 
     if (gateway === 'geoip') {

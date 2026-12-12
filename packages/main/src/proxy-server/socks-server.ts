@@ -71,7 +71,7 @@ class HttpProxy extends EventEmitter {
       ? `${encodeURIComponent(proxy.userId)}:${encodeURIComponent(proxy.password || '')}@`
       : '';
     const socksAgent = new SocksProxyAgent(
-      `socks5://${socksAuth}${proxy.ipaddress}:${proxy.port}`,
+      `socks5h://${socksAuth}${proxy.ipaddress}:${proxy.port}`,
     );
 
     const options = {
