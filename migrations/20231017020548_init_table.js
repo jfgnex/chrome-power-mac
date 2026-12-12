@@ -30,7 +30,7 @@ exports.up = function (knex) {
     .createTable('window', table => {
       table.increments('id').primary().unique();
       table.integer('group_id').references('id').inTable('group').nullable();
-      table.integer('proxy_id').references('id').inTable('group').nullable();
+      table.integer('proxy_id').references('id').inTable('proxy').nullable();
       table.json('tags').nullable();
       table.string('name').nullable();
       table.string('remark').nullable();

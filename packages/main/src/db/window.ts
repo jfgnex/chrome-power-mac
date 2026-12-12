@@ -137,6 +137,9 @@ const getByPid = async (pid: number) => {
 
 const update = async (id: number, updatedData: DB.Window) => {
   const payload: SafeAny = {...updatedData};
+  delete payload.id;
+  delete payload.created_at;
+  delete payload.updated_at;
   delete payload.group_name;
   delete payload.proxy;
   delete payload.proxy_type;
@@ -146,7 +149,8 @@ const update = async (id: number, updatedData: DB.Window) => {
   delete payload.ip;
   delete payload.tags_name;
 
-  if (payload.group_id === undefined) payload.group_id = null;
+  if (!payload.group_id) payload.group_id = null;
+  if (!payload.proxy_id) payload.proxy_id = null;
   if (payload.tags === undefined) {
     payload.tags = null;
   } else if (Array.isArray(payload.tags)) {
